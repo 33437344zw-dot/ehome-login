@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>国民养老 ehome</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 40px 30px;
+            width: 90%;
+            max-width: 380px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+            text-align: center;
+        }
+        .logo {
+            width: 64px; height: 64px;
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            border-radius: 16px;
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 28px; color: #fff; font-weight: bold;
+            box-shadow: 0 6px 20px rgba(238,90,36,0.35);
+        }
+        h1 { font-size: 20px; margin-bottom: 6px; color: #1a1a2e; }
+        .subtitle { font-size: 13px; color: #aaa; margin-bottom: 28px; }
+        .btn {
+            display: block; width: 100%; padding: 14px 0;
+            border: none; border-radius: 12px;
+            font-size: 16px; font-weight: 600; cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn:active { transform: scale(0.97); }
+        .btn-qw {
+            background: linear-gradient(135deg, #2b5aec, #1e3fbf);
+            color: #fff; box-shadow: 0 4px 15px rgba(43,90,236,0.35);
+        }
+        .status {
+            padding: 14px; border-radius: 10px; margin-top: 20px;
+            font-size: 13px; line-height: 1.6;
+        }
+        .status-info { background: #f0f4ff; color: #2b5aec; }
+        .status-error { background: #fff0f0; color: #c0392b; }
+        .loading {
+            display: inline-block; width: 16px; height: 16px;
+            border: 2px solid rgba(43,90,236,0.2);
+            border-top-color: #2b5aec; border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+            vertical-align: middle; margin-right: 6px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .hint { font-size: 12px; color: #ccc; margin-top: 16px; }
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+<div class="card">
+    <div class="logo">e</div>
+    <h1>国民养老 ehome</h1>
+    <p class="subtitle">企业微信快捷登录</p>
+
+    <div id="login-section">
+        <button class="btn btn-qw" onclick="doLogin()">🏢 企业微信登录</button>
+        <p class="hint">点击后自动授权跳转</p>
+    </div>
+
+    <div id="callback-section" class="hidden">
+        <div class="status status-info">
+            <span class="loading"></span>授权成功，正在跳转 ehome…
+        </div>
+    </div>
+
+    <div id="error-section" class="hidden">
+        <div class="status status-error" id="error-msg"></div>
+    </div>
+</div>
+
+<script>
+var CORPID = 'ww371b4a1dcfea4476';
+var AGENTID = '1000039';
+var EHOME = 'https://ehome-prod.guominpension.com';
+
+// 当前页面地址（GitHub Pages 的 https 地址）
+var currentUrl = window.location.origin + window.location.pathname;
+
+// 检查 URL 中是否有 OAuth code 回调
+var params = new URLSearchParams(window.location.search);
+var code = params.get('code');
+
+if (code) {
+    // 收到 code，跳转 ehome
+    document.getElementById('login-section').classList.add('hidden');
+    document.getElementById('callback-section').classList.remove('hidden');
+    var ehomeUrl = EHOME + '/?code=' + encodeURIComponent(code) + '&state=#/home';
+    window.location.href = ehomeUrl;
+}
+
+function doLogin() {
+    // redirect_uri = 当前页面地址（必须在企业微信后台白名单里）
+    var redirect = encodeURIComponent(currentUrl);
+    var authUrl = 'https://open.weixin.qq.com/connect/oauth2/authorize'
+        + '?appid=' + CORPID
+        + '&redirect_uri=' + redirect
+        + '&response_type=code'
+        + '&scope=snsapi_base'
+        + '&state=ehome'
+        + '&agentid=' + AGENTID
+        + '#wechat_redirect';
+    window.location.href = authUrl;
+}
+
+function showError(msg) {
+    var el = document.getElementById('error-section');
+    document.getElementById('error-msg').textContent = msg;
+    el.classList.remove('hidden');
+}
+</script>
+</body>
+</html>
