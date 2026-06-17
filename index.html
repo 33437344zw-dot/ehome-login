@@ -89,25 +89,19 @@
 var CORPID = 'ww371b4a1dcfea4476';
 var AGENTID = '1000039';
 var EHOME = 'https://ehome-prod.guominpension.com';
+// 用 ehome 自己的域名做回调（已在其可信域名中）
+var redirect = encodeURIComponent(EHOME + '/auth/callback.html');
 
-// 当前页面地址（GitHub Pages 的 https 地址）
-var currentUrl = window.location.origin + window.location.pathname;
-
-// 检查 URL 中是否有 OAuth code 回调
+// 检查是否在 ehome 的回调页面收到了 code
 var params = new URLSearchParams(window.location.search);
 var code = params.get('code');
-
 if (code) {
-    // 收到 code，跳转 ehome
     document.getElementById('login-section').classList.add('hidden');
     document.getElementById('callback-section').classList.remove('hidden');
-    var ehomeUrl = EHOME + '/?code=' + encodeURIComponent(code) + '&state=#/home';
-    window.location.href = ehomeUrl;
+    window.location.href = EHOME + '/?code=' + encodeURIComponent(code) + '&state=#/home';
 }
 
 function doLogin() {
-    // redirect_uri = 当前页面地址（必须在企业微信后台白名单里）
-    var redirect = encodeURIComponent(currentUrl);
     var authUrl = 'https://open.weixin.qq.com/connect/oauth2/authorize'
         + '?appid=' + CORPID
         + '&redirect_uri=' + redirect
@@ -117,12 +111,6 @@ function doLogin() {
         + '&agentid=' + AGENTID
         + '#wechat_redirect';
     window.location.href = authUrl;
-}
-
-function showError(msg) {
-    var el = document.getElementById('error-section');
-    document.getElementById('error-msg').textContent = msg;
-    el.classList.remove('hidden');
 }
 </script>
 </body>
